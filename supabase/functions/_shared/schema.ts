@@ -35,6 +35,10 @@ const DBSchema = {
     // arrive, and the database owns each.
     maxMembers: "max_members",
     maxStorageBytes: "max_storage_bytes",
+    // The soundboard's own two, 093. Both 0 = off, and both the database's
+    // to enforce; its files are not in max_storage_bytes.
+    maxSoundboardSounds: "max_soundboard_sounds",
+    maxSoundboardBytes: "max_soundboard_bytes",
     // How many people one member may start a DM with in an hour. 0 = off.
     // Enforced by the database's DM gate; admins are exempt.
     dmOpeningsPerHour: "dm_openings_per_hour",

@@ -6199,36 +6199,198 @@ BEGIN
   RAISE NOTICE 'ok  a soundboard stops at its own server';
 END $$;
 
--- ---------- the ceiling ----------
-RESET ROLE;
-DO $$ BEGIN PERFORM set_config('request.jwt.claims', '', true); END $$;
+-- ---------- the ceiling (093) ----------
+-- Alice adds them as her app does. Asked as the database's owner, with the
+-- server named, this passed while no app's clip was ever counted: the count
+-- ran before the server was stamped.
+DO $$ BEGIN PERFORM set_config('request.jwt.claims',
+  '{"sub":"11111111-aaaa-4aaa-8aaa-000000000001","role":"authenticated"}', true); END $$;
 
 DO $$
-DECLARE i INTEGER;
 BEGIN
-  FOR i IN 1..(app.soundboard_max() - 1) LOOP
-    INSERT INTO soundboard_sounds
-           (server_id, name, object_path, duration_ms, bytes)
-    VALUES ('aaaa0000-0000-4000-8000-000000000001', 'filler-' || i,
+  -- No limit until an admin sets one: past the 48 it used to be.
+  FOR i IN 1..60 LOOP
+    INSERT INTO soundboard_sounds (name, object_path, duration_ms, bytes)
+    VALUES ('filler-' || i,
             'aaaa0000-0000-4000-8000-000000000001/f' || i || '.audio', 100, 100);
   END LOOP;
+  RAISE NOTICE 'ok  a board holds more than 48 clips with no limit set';
+END $$;
 
+RESET ROLE;
+UPDATE servers SET max_soundboard_sounds = 62
+ WHERE id = 'aaaa0000-0000-4000-8000-000000000001';
+SET LOCAL ROLE authenticated;
+
+DO $$
+BEGIN
+  -- 'air horn' and the sixty: one more fits.
+  INSERT INTO soundboard_sounds (name, object_path, duration_ms, bytes)
+  VALUES ('last-one', 'aaaa0000-0000-4000-8000-000000000001/last.audio', 100, 100);
   BEGIN
-    INSERT INTO soundboard_sounds
-           (server_id, name, object_path, duration_ms, bytes)
-    VALUES ('aaaa0000-0000-4000-8000-000000000001', 'one-too-many',
-            'aaaa0000-0000-4000-8000-000000000001/over.audio', 100, 100);
-    RAISE EXCEPTION 'FAIL: the soundboard went past its ceiling';
+    INSERT INTO soundboard_sounds (name, object_path, duration_ms, bytes)
+    VALUES ('one-too-many', 'aaaa0000-0000-4000-8000-000000000001/over.audio', 100, 100);
+    RAISE EXCEPTION 'FAIL: the soundboard went past its admin''s limit';
   EXCEPTION WHEN raise_exception THEN
     IF SQLERRM NOT LIKE '%soundboard_full%' THEN RAISE; END IF;
   END;
+  RAISE NOTICE 'ok  a server holds max_soundboard_sounds clips and no more, added as an app adds them';
+END $$;
 
-  -- A full board on one server is not a full board on the next.
-  INSERT INTO soundboard_sounds
-         (server_id, name, object_path, duration_ms, bytes)
-  VALUES ('bbbb0000-0000-4000-8000-000000000001', 'beta-clip',
-          'bbbb0000-0000-4000-8000-000000000001/b.audio', 100, 100);
-  RAISE NOTICE 'ok  a server holds app.soundboard_max() clips and no more';
+RESET ROLE;
+UPDATE servers SET max_soundboard_sounds = 10
+ WHERE id = 'aaaa0000-0000-4000-8000-000000000001';
+DO $$
+BEGIN
+  IF (SELECT count(*) FROM soundboard_sounds
+       WHERE server_id = 'aaaa0000-0000-4000-8000-000000000001') <> 62 THEN
+    RAISE EXCEPTION 'FAIL: lowering the limit moved the clips already there';
+  END IF;
+  RAISE NOTICE 'ok  lowering the limit removes nothing';
+END $$;
+
+-- A full board on one server is not a full board on the next.
+DO $$ BEGIN PERFORM set_config('request.jwt.claims', '', true); END $$;
+INSERT INTO soundboard_sounds (server_id, name, object_path, duration_ms, bytes)
+VALUES ('bbbb0000-0000-4000-8000-000000000001', 'beta-clip',
+        'bbbb0000-0000-4000-8000-000000000001/b.audio', 100, 100);
+UPDATE servers SET max_soundboard_sounds = 0
+ WHERE id = 'aaaa0000-0000-4000-8000-000000000001';
+
+-- ---------- what the files may weigh (093) ----------
+-- Weighed from the objects, never from the row's `bytes`, which is the
+-- uploader's word; and a file no clip names counts as much as one that does.
+DO $$
+DECLARE
+  a CONSTANT TEXT := 'aaaa0000-0000-4000-8000-000000000001';
+  b CONSTANT TEXT := 'bbbb0000-0000-4000-8000-000000000001';
+  v_a BIGINT;
+BEGIN
+  IF (SELECT max_soundboard_bytes FROM servers WHERE id = a::uuid) <> 48 * 5242880 THEN
+    RAISE EXCEPTION 'FAIL: a soundboard''s storage does not start at 240 MB';
+  END IF;
+  UPDATE servers SET max_soundboard_bytes = 10000 WHERE id = a::uuid;
+
+  INSERT INTO storage.objects (bucket_id, name, metadata)
+  VALUES ('soundboard', a || '/w1.audio', '{"size": 6000}');
+  INSERT INTO storage.objects (bucket_id, name, metadata)
+  VALUES ('soundboard', a || '/w2.audio', '{"size": 4000}');
+  BEGIN
+    INSERT INTO storage.objects (bucket_id, name, metadata)
+    VALUES ('soundboard', a || '/w3.audio', '{"size": 1}');
+    RAISE EXCEPTION 'FAIL: the soundboard''s files went past their limit';
+  EXCEPTION WHEN disk_full THEN NULL;
+  END;
+
+  -- Neither the next server's board nor this one's attachments feel it.
+  INSERT INTO storage.objects (bucket_id, name, metadata)
+  VALUES ('soundboard', b || '/w1.audio', '{"size": 6000}');
+  INSERT INTO storage.objects (bucket_id, name, metadata)
+  VALUES ('chat-' || a, 'a-file', '{"size": 6000}');
+
+  -- Removing a file makes the room again.
+  DELETE FROM storage.objects WHERE name = a || '/w2.audio';
+  INSERT INTO storage.objects (bucket_id, name, metadata)
+  VALUES ('soundboard', a || '/w4.audio', '{"size": 3000}');
+  SELECT bytes INTO v_a FROM app.bucket_usage WHERE bucket_id = 'soundboard/' || a;
+  IF v_a <> 9000 THEN
+    RAISE EXCEPTION 'FAIL: the soundboard''s files are counted as %, not 9000', v_a;
+  END IF;
+
+  -- Lowered under what is there: kept, and nothing more taken.
+  UPDATE servers SET max_soundboard_bytes = 5000 WHERE id = a::uuid;
+  BEGIN
+    INSERT INTO storage.objects (bucket_id, name, metadata)
+    VALUES ('soundboard', a || '/w5.audio', '{"size": 1}');
+    RAISE EXCEPTION 'FAIL: a board over its limit took another file';
+  EXCEPTION WHEN disk_full THEN NULL;
+  END;
+
+  -- 0 is no limit.
+  UPDATE servers SET max_soundboard_bytes = 0 WHERE id = a::uuid;
+  INSERT INTO storage.objects (bucket_id, name, metadata)
+  VALUES ('soundboard', a || '/w6.audio', '{"size": 900000000}');
+  DELETE FROM storage.objects WHERE name = a || '/w6.audio';
+  -- A name that is no server's folder is not counted, and stops nothing.
+  INSERT INTO storage.objects (bucket_id, name, metadata)
+  VALUES ('soundboard', 'odd/name.audio', '{"size": 5}');
+  DELETE FROM storage.objects WHERE name = 'odd/name.audio';
+  RAISE NOTICE 'ok  the soundboard''s files stop at the server''s own limit, apart from attachments';
+END $$;
+
+-- ---------- a page of it (093) ----------
+DO $$ BEGIN PERFORM set_config('request.jwt.claims',
+  '{"sub":"11111111-aaaa-4aaa-8aaa-000000000002","role":"authenticated"}', true); END $$;
+SET LOCAL ROLE authenticated;
+DO $$
+DECLARE
+  v_page  JSONB := soundboard_page(p_limit => 25);
+  v_seen  TEXT[];
+  v_pages INT := 1;
+  v_start JSONB;
+BEGIN
+  -- Every filler was added in this one transaction, so all sixty share a
+  -- time to the microsecond: the hardest board to page without losing one.
+  IF jsonb_array_length(v_page->'sounds') <> 25
+     OR (v_page->>'total')::int <> 62 OR (v_page->>'used')::bigint <> 9000 THEN
+    RAISE EXCEPTION 'FAIL: the first page is % clips, total %, used %',
+      jsonb_array_length(v_page->'sounds'), v_page->'total', v_page->'used';
+  END IF;
+  SELECT array_agg(x->>'id') INTO v_seen FROM jsonb_array_elements(v_page->'sounds') x;
+  WHILE v_page->'next' <> 'null'::jsonb LOOP
+    v_page := soundboard_page(p_before => v_page->'next', p_limit => 25);
+    v_seen := v_seen || (SELECT array_agg(x->>'id')
+                           FROM jsonb_array_elements(v_page->'sounds') x);
+    v_pages := v_pages + 1;
+  END LOOP;
+  IF v_pages <> 3 OR cardinality(v_seen) <> 62
+     OR (SELECT count(DISTINCT x) FROM unnest(v_seen) x) <> 62 THEN
+    RAISE EXCEPTION 'FAIL: % pages brought % clips of 62', v_pages, cardinality(v_seen);
+  END IF;
+  RAISE NOTICE 'ok  the board pages through every clip once, ending on the last';
+
+  v_page := soundboard_page(p_search => ' AIR ');
+  IF jsonb_array_length(v_page->'sounds') <> 1
+     OR v_page->'sounds'->0->>'name' <> 'air horn'
+     OR (v_page->>'total')::int <> 62 THEN
+    RAISE EXCEPTION 'FAIL: a search answered %', v_page;
+  END IF;
+  -- A name is text, not a pattern.
+  IF jsonb_array_length(soundboard_page(p_search => '%')->'sounds') <> 0
+     OR jsonb_array_length(soundboard_page(p_search => 'beta')->'sounds') <> 0 THEN
+    RAISE EXCEPTION 'FAIL: a search matched a pattern, or another server''s clip';
+  END IF;
+  RAISE NOTICE 'ok  a search finds a clip by part of its name, on this server only';
+
+  v_start := server_start(51, false);
+  IF v_start ? 'sounds' OR (v_start->>'sound_count')::int <> 62 THEN
+    RAISE EXCEPTION 'FAIL: server_start without the clips answered %, %',
+      v_start->'sounds', v_start->'sound_count';
+  END IF;
+  IF jsonb_array_length(server_start(51)->'sounds') <> 62 THEN
+    RAISE EXCEPTION 'FAIL: an app that asks as before did not get every clip';
+  END IF;
+  IF (get_server_details()->>'soundboard_used')::bigint <> 9000
+     OR NOT get_server_details() ? 'max_soundboard_sounds'
+     OR NOT get_server_details() ? 'max_soundboard_bytes' THEN
+    RAISE EXCEPTION 'FAIL: the details do not say what the soundboard may hold';
+  END IF;
+  RAISE NOTICE 'ok  an app can open a server without its clips, and hear the limits';
+END $$;
+RESET ROLE;
+DO $$ BEGIN PERFORM set_config('request.jwt.claims', '', true); END $$;
+UPDATE servers SET max_soundboard_bytes = 251658240
+ WHERE id = 'aaaa0000-0000-4000-8000-000000000001';
+DELETE FROM storage.objects WHERE bucket_id = 'soundboard'
+   OR (bucket_id = 'chat-aaaa0000-0000-4000-8000-000000000001' AND name = 'a-file');
+
+DO $$
+BEGIN
+  IF has_function_privilege('anon', 'public.soundboard_page(text, jsonb, integer)', 'EXECUTE')
+     OR has_function_privilege('anon', 'soundboard_storage_used()', 'EXECUTE') THEN
+    RAISE EXCEPTION 'FAIL: anon may read a soundboard';
+  END IF;
+  RAISE NOTICE 'ok  a page of the soundboard is for members only';
 END $$;
 
 -- ---------- the row goes, and the bytes are not this schema's to take ----------
@@ -13962,7 +14124,7 @@ INSERT INTO member_blocks (blocker_id, blocked_id) VALUES
 
 DO $$
 BEGIN
-  IF has_function_privilege('anon', 'public.server_start(integer)', 'EXECUTE')
+  IF has_function_privilege('anon', 'public.server_start(integer, boolean)', 'EXECUTE')
      OR has_function_privilege('anon', 'public.dm_lists()', 'EXECUTE') THEN
     RAISE EXCEPTION 'FAIL: anon may call a first load';
   END IF;

@@ -39,6 +39,8 @@ const LIMIT_FIELDS = [
   { key: "max_share_mbps", column: DBSchema.servers.maxShareMbps, min: 0 },
   { key: "max_members", column: DBSchema.servers.maxMembers, min: 0 },
   { key: "max_storage_bytes", column: DBSchema.servers.maxStorageBytes, min: 0 },
+  { key: "max_soundboard_sounds", column: DBSchema.servers.maxSoundboardSounds, min: 0 },
+  { key: "max_soundboard_bytes", column: DBSchema.servers.maxSoundboardBytes, min: 0 },
   { key: "dm_openings_per_hour", column: DBSchema.servers.dmOpeningsPerHour, min: 0 },
 ] as const;
 
