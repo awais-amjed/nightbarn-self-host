@@ -84,7 +84,7 @@ jobs:
       # The checkout holds the tag without its message, which is the notes.
       - run: git fetch --force origin "refs/tags/$GITHUB_REF_NAME:refs/tags/$GITHUB_REF_NAME"
       # With the release's compose files attached: the newest full release's
-      # are what https://joinrift.app/self-host/docker-compose.yml and
+      # are what https://nightbarn.app/self-host/docker-compose.yml and
       # …/region-compose.yml redirect to (releases/latest/download/…), so a new
       # server gets them the moment this runs — after the image job, so never
       # before its console exists.

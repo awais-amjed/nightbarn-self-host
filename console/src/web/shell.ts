@@ -19,13 +19,20 @@ export function escapeAttribute(value: string): string {
   );
 }
 
-/** Rift's mark, as on the website: two half-discs pulled apart. */
+/** Nightbarn's mark, as on the website: a soft N with a crescent moon. */
 const MARK = '<svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><defs>' +
   '<linearGradient id="markg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="100" y2="100">' +
   '<stop offset="0" stop-color="#7B83FF"/><stop offset=".52" stop-color="#A56BFA"/>' +
   '<stop offset="1" stop-color="#EC4899"/></linearGradient></defs>' +
-  '<path fill="url(#markg)" d="M46.5 10 A32 32 0 0 0 46.5 74 Z"/>' +
-  '<path fill="url(#markg)" d="M53.5 26 A32 32 0 0 1 53.5 90 Z"/></svg>';
+  '<path fill="url(#markg)" d="' +
+  "M11.00 19.00 A7.00 7.00 0 0 1 18.00 12.00 L31.33 12.00 A7.00 7.00 0 0 " +
+  "1 37.09 15.02 L60.49 48.92 A2.50 2.50 0 0 0 62.55 50.00 L82.00 50.00 " +
+  "A7.00 7.00 0 0 1 89.00 57.00 L89.00 82.00 A7.00 7.00 0 0 1 82.00 89.00 " +
+  "L68.67 89.00 A7.00 7.00 0 0 1 62.91 85.98 L39.65 52.28 A2.00 2.00 0 0 " +
+  "0 36.00 53.42 L36.00 82.00 A7.00 7.00 0 0 1 29.00 89.00 L18.00 89.00 " +
+  "A7.00 7.00 0 0 1 11.00 82.00 Z " +
+  "M77.66 7.12 A19 19 0 1 0 94.13 29.73 A14.06 14.06 0 0 1 77.66 7.12 Z" +
+  '"/></svg>';
 
 /** The mark again as the tab's icon, inline like everything else. */
 const ICON = "data:image/svg+xml," +
@@ -54,8 +61,8 @@ export function shell(
 <link rel="icon" href="${ICON}">
 <style>${STYLE}</style>
 </head><body>
-<header><div class="nav"><span class="brand">${MARK} Rift</span>
-<nav class="nav-links"><a href="https://docs.joinrift.app/console/" target="_blank"
+<header><div class="nav"><span class="brand">${MARK} Nightbarn</span>
+<nav class="nav-links"><a href="https://docs.nightbarn.app/console/" target="_blank"
 rel="noopener">Docs</a>${links}</nav></div></header>
 <main${mainClass ? ` class="${mainClass}"` : ""}>${body}</main>
 ${script ? `<script>${script}</script>` : ""}

@@ -11,7 +11,7 @@ import { readCallRights, reconcileConnections } from "../_shared/call_rights.ts"
  *
  *   POST /functions/v1/livekit_webhook      (sent by LiveKit, never by an app)
  *
- * **Deploy with `--no-verify-jwt`.** LiveKit holds no Rift session. It signs
+ * **Deploy with `--no-verify-jwt`.** LiveKit holds no Nightbarn session. It signs
  * each event instead: the `Authorization` header is a token issued by one of
  * its API keys over a hash of the body, and that key's secret is in
  * `server_secrets` or `livekit_node_secrets`, which is how a node of this

@@ -8,7 +8,7 @@
  */
 
 /** Where the self-hosting docs live. */
-export const DOCS = "https://docs.joinrift.app";
+export const DOCS = "https://docs.nightbarn.app";
 
 /** One tab: its label, its markup, and the script that drives it. */
 export interface Tab {

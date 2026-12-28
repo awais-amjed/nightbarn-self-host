@@ -9,7 +9,7 @@ import { shell } from "./shell.ts";
  */
 export function setupRunningPage(): string {
   return shell(
-    "Setting up your Rift server",
+    "Setting up your Nightbarn server",
     `<p class="eyebrow">Setup</p>
 <h1>Setup is still running</h1>
 <div class="panel">

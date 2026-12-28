@@ -18,7 +18,7 @@
  *      when nothing beyond the console exists yet. A stack an operator stopped
  *      on purpose stays stopped.
  *   4. **The schema.** Brought up to this release as before, unless there is no
- *      Rift schema at all. On a configured stack that means a restore waiting
+ *      Nightbarn schema at all. On a configured stack that means a restore waiting
  *      for its dump, and migrating it would put a fresh schema underneath one.
  */
 import { refreshGateway, restoreMissingConfig } from "./setup/config_files.ts";
@@ -254,7 +254,7 @@ async function prepare(
 
     if (!await backupPresent(paths.projectDir)) {
       console.log(
-        "This database has no Rift schema. To restore a backup, start the stack from " +
+        "This database has no Nightbarn schema. To restore a backup, start the stack from " +
           "the backup's own folder (extract a downloaded backup first), then restart " +
           "the console. Nothing has been written to the database.",
       );
@@ -330,7 +330,7 @@ async function prepare(
 }
 
 /**
- * Whether Rift's schema has ever been applied to this database.
+ * Whether Nightbarn's schema has ever been applied to this database.
  *
  * Asks about `servers` rather than the console's ledger: opening the dashboard
  * creates the ledger, so finding one says nothing about the schema.

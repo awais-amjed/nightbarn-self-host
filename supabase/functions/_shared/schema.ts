@@ -21,7 +21,7 @@ const DBSchema = {
     dmRetentionDays: "dm_retention_days",
     dmHistoryCap: "dm_history_cap",
     // Whether members' devices drop what retention removed (true) or keep
-    // it as only on that device (false, the default). Honoured by Rift's
+    // it as only on that device (false, the default). Honoured by Nightbarn's
     // own apps; 089.
     devicesFollowRetention: "devices_follow_retention",
     // What a call may cost the operator. Both 0 = off. The

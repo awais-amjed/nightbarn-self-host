@@ -10,7 +10,7 @@ const SERVERS_HELP = `
     it.</li>
   <li>Press <strong>Create</strong>. It takes a few seconds.</li>
   <li>An invite link appears. Copy it.</li>
-  <li>In the Rift app, open the Join form and paste the link.</li>
+  <li>In the Nightbarn app, open the Join form and paste the link.</li>
 </ol>
 <p>That first link makes whoever uses it the server's
   <strong>administrator</strong>, and then stops working. Use it yourself, or
@@ -147,7 +147,7 @@ document.getElementById("createServer").addEventListener("click", async (event) 
     document.getElementById("newInviteLink").textContent = body.inviteLink;
     showResult("serverResult", "Server created",
       "<ol><li>Copy the link above.</li>" +
-      "<li>Paste it into the Join form in the Rift app, or send it privately to the " +
+      "<li>Paste it into the Join form in the Nightbarn app, or send it privately to the " +
       "person who will run this server.</li>" +
       "<li>Whoever uses it first becomes the server's administrator. After that the " +
       "link stops working.</li></ol>");

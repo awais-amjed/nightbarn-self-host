@@ -1,6 +1,6 @@
-# A call region for a Rift server: a second LiveKit near members who are far
-# from the main one. Chat stays on the main server; only calls run here.
-# https://docs.joinrift.app/regions/
+# A call region for a Nightbarn server: a second LiveKit near members who are
+# far from the main one. Chat stays on the main server; only calls run here.
+# https://docs.nightbarn.app/regions/
 #
 # One file and an .env beside it; no console runs here. Its LiveKit is the main
 # server's, with the same version and the same settings, and a test in

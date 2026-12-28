@@ -1,4 +1,4 @@
-# Rift, self-hosted.
+# Nightbarn, self-hosted.
 #
 #   docker compose up -d      → starts the console, on http://localhost:8080
 #
@@ -197,7 +197,7 @@ services:
       # Both of these name `localhost`, and neither is a placeholder anybody
       # should "fix" to the real domain.
       #
-      # Every Rift client signs a SIWS message naming a fixed `localhost`
+      # Every Nightbarn client signs a SIWS message naming a fixed `localhost`
       # domain and `http://localhost` URI, whatever server it is for — see the
       # API.md, "Why the SIWS domain is fixed". GoTrue's web3 grant runs
       # the URI through IsRedirectURLValid, which admits it only if it matches
@@ -229,7 +229,7 @@ services:
       GOTRUE_JWT_ISSUER: ${API_EXTERNAL_URL:-}
 
       # The keypair sessions are actually signed with, and the reason this
-      # stack works at all. Rift's edge functions verify a caller locally
+      # stack works at all. Nightbarn's edge functions verify a caller locally
       # against the JWKS GoTrue publishes; with only the secret above, GoTrue
       # signs HS256 and publishes {"keys":[]} — correctly, since serving a
       # symmetric secret publicly would let any reader mint sessions — and
@@ -237,7 +237,7 @@ services:
       # containers all report healthy.
       GOTRUE_JWT_KEYS: ${JWT_KEYS:-}
 
-      # How members log in. Rift authenticates with a signature over a
+      # How members log in. Nightbarn authenticates with a signature over a
       # per-server keypair (Sign-In With Solana), never a password — see the
       # API.md. Without this flag GoTrue rejects every login with an
       # error that says nothing about SIWS, and the server looks simply broken.
@@ -415,14 +415,15 @@ services:
       # A file's ETag from its modified time and size. The default, md5,
       # reads and hashes the whole file on every download, ranged or not:
       # about 1.7 s for a 650 MB video before its first byte, and again for
-      # each part the app fetches as it plays. Rift's attachments are sealed
-      # with AES-GCM, so the app checks them itself and never reads the ETag.
+      # each part the app fetches as it plays. Nightbarn's attachments are
+      # sealed with AES-GCM, so the app checks them itself and never reads the
+      # ETag.
       STORAGE_FILE_ETAG_ALGORITHM: mtime
       TENANT_ID: stub
       REGION: stub
       GLOBAL_S3_BUCKET: stub
 
-      # Off, so imgproxy is not needed at all. Rift stores attachments as
+      # Off, so imgproxy is not needed at all. Nightbarn stores attachments as
       # AES-GCM blobs — the server holds ciphertext and could not resize an
       # image if it wanted to.
       ENABLE_IMAGE_TRANSFORMATION: "false"
@@ -591,7 +592,7 @@ services:
       HOSTNAME: "0.0.0.0"
       STUDIO_PG_META_URL: http://meta:8080
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
-      DEFAULT_ORGANIZATION_NAME: Rift
+      DEFAULT_ORGANIZATION_NAME: Nightbarn
       DEFAULT_PROJECT_NAME: ${RIFT_DOMAIN:-rift}
       SUPABASE_URL: http://kong:8000
       SUPABASE_PUBLIC_URL: ${API_EXTERNAL_URL:-}

@@ -11,7 +11,7 @@ import { isReachable, targetFromEnv } from "../postgres.ts";
 import { applyPlan, planMigrations } from "./runner.ts";
 
 const USAGE = `
-Apply Rift's schema migrations.
+Apply Nightbarn's schema migrations.
 
   migrate [options]
 

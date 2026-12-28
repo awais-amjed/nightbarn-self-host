@@ -1,6 +1,6 @@
 # rift-self-host
 
-Run your own [Rift](https://joinrift.app) server: chat, voice, video and screen
+Run your own [Nightbarn](https://nightbarn.app) server: chat, voice, video and screen
 sharing for your community, on a machine you control. Messages and calls are
 end-to-end encrypted, so the server stores ciphertext it cannot read.
 
@@ -11,12 +11,12 @@ console. You never edit a `.env` by hand.
 ## Quick start
 
 You need Docker with Compose, a domain pointing at the machine, and ports 80,
-443, UDP 7882 and TCP 7881 open. A machine runs one Rift stack, and that stack
-can host several Rift servers: the console's Servers tab creates more.
+443, UDP 7882 and TCP 7881 open. A machine runs one Nightbarn stack, and that stack
+can host several Nightbarn servers: the console's Servers tab creates more.
 
 ```bash
 mkdir rift && cd rift
-curl -fsSL https://joinrift.app/self-host/docker-compose.yml -o docker-compose.yml
+curl -fsSL https://nightbarn.app/self-host/docker-compose.yml -o docker-compose.yml
 docker compose up -d
 ```
 
@@ -24,10 +24,10 @@ Keep that folder: it holds the server's settings and keys, and updates and
 backups run from inside it. Then open `http://localhost:8080` (over an SSH
 tunnel if the machine is remote). The setup page asks for your domain,
 generates every secret, starts the rest of the stack, and gives you an invite
-link to paste into the Rift app.
+link to paste into the Nightbarn app.
 
 The full walkthrough, including running behind your own reverse proxy, is the
-[installation guide](https://docs.joinrift.app/install/).
+[installation guide](https://docs.nightbarn.app/install/).
 
 ## Requirements
 
@@ -35,7 +35,7 @@ The full walkthrough, including running behind your own reverse proxy, is the
 - A domain name, and HTTPS — phones refuse plain `http://`
 - Ports 80 and 443 (unless you bring your own proxy), plus UDP 7882 and TCP 7881
   for voice
-- About 4 GB of RAM and 2 CPUs — see [sizing](https://docs.joinrift.app/sizing/)
+- About 4 GB of RAM and 2 CPUs — see [sizing](https://docs.nightbarn.app/sizing/)
 
 **Choose the domain carefully: a server's address is permanent.** Every
 member's identity is derived from it, so moving to a new address makes everyone
@@ -58,7 +58,7 @@ It shows the new release's notes, replaces `docker-compose.yml` with the
 release's own (unless you have edited yours — then it shows what differs and
 changes nothing), moves every service onto it, and restarts the console, which
 applies the new migrations and endpoints by itself. See
-[updating](https://docs.joinrift.app/updating/).
+[updating](https://docs.nightbarn.app/updating/).
 
 `volumes/livekit/livekit.yaml` is yours to edit, and an update adds to it only
 what is missing, leaving the rest as it is. The first update after Nov 2 2026
@@ -67,15 +67,17 @@ moment and reconnect; if the restart could not happen then, the next update
 does it. A file that no longer lists the key in `.env` is left
 alone; add the block from `console/templates/livekit/livekit.yaml` by hand. A
 call region set up from its own `livekit.yaml` needs it too; one run from
-`region-compose.yml` has it ([call regions](https://docs.joinrift.app/regions/)).
+`region-compose.yml` has it ([call regions](https://docs.nightbarn.app/regions/)).
 
 The console image is [`ghcr.io/awais-amjed/rift-console`](https://github.com/awais-amjed/rift-self-host/pkgs/container/rift-console),
 for amd64 and arm64, tagged with each release's version. The compose file names
 the console by version, so a bare `docker compose pull` changes nothing.
+It keeps the name from when the app was called Rift, as do the containers and
+volumes: a server set up then updates like any other.
 
 ## Message search
 
-Messages are encrypted, so the Rift app searches them on each member's device.
+Messages are encrypted, so the Nightbarn app searches them on each member's device.
 For that it asks the server what was deleted or edited while the device was
 away, and only a console newer than 1.9.4 can answer. Members of an older
 server see "This server needs an update for search", and nothing of that
@@ -90,14 +92,14 @@ the server's choice.
 ## Documentation
 
 **Running a server** — on the website:
-[install](https://docs.joinrift.app/install/) ·
-[the console](https://docs.joinrift.app/console/) ·
-[updating](https://docs.joinrift.app/updating/) ·
-[backups](https://docs.joinrift.app/backups/) ·
-[call regions](https://docs.joinrift.app/regions/) ·
-[strict networks](https://docs.joinrift.app/turn/) ·
-[sizing](https://docs.joinrift.app/sizing/) ·
-[troubleshooting](https://docs.joinrift.app/troubleshooting/)
+[install](https://docs.nightbarn.app/install/) ·
+[the console](https://docs.nightbarn.app/console/) ·
+[updating](https://docs.nightbarn.app/updating/) ·
+[backups](https://docs.nightbarn.app/backups/) ·
+[call regions](https://docs.nightbarn.app/regions/) ·
+[strict networks](https://docs.nightbarn.app/turn/) ·
+[sizing](https://docs.nightbarn.app/sizing/) ·
+[troubleshooting](https://docs.nightbarn.app/troubleshooting/)
 
 **Working on it** — in this repository:
 

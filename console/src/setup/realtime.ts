@@ -24,7 +24,7 @@
  */
 import { FIELD_SEPARATOR, type PostgresTarget, queryRows, runSql } from "../postgres.ts";
 
-/** What a Rift server is provisioned for. */
+/** What a Nightbarn server is provisioned for. */
 export interface RealtimeLimits {
   maxEventsPerSecond: number;
   maxBytesPerSecond: number;

@@ -1,5 +1,5 @@
 /**
- * The join rules for Rift's private Realtime topics.
+ * The join rules for Nightbarn's private Realtime topics.
  *
  * Members hear the database through broadcasts rather than Postgres Changes,
  * and every topic is private: a client may join `server:<id>` or `user:<id>` only

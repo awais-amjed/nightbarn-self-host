@@ -1,5 +1,5 @@
 -- ============================================================
--- Rift self-hosted server — policy tests
+-- Nightbarn self-hosted server — policy tests
 -- ============================================================
 -- What this is for: the access rules moved out of TypeScript, where they had a
 -- test suite around them, and into grants and policies, where they had none.
@@ -11487,9 +11487,9 @@ RESET ROLE;
 
 
 -- ============================================================
--- An invite that needs a Rift account (030)
+-- An invite that needs a Nightbarn account (030)
 -- ============================================================
--- Only an admin marks a link "needs a Rift account"; joining through one
+-- Only an admin marks a link "needs a Nightbarn account"; joining through one
 -- needs a tag, which central vouches for and `register` checks before it
 -- gets here. A ban keeps the tag, a kick does not, and the same account
 -- arriving with a new identity takes its old membership over — unless that

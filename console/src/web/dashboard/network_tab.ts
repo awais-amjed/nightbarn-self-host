@@ -23,7 +23,7 @@ const PORTS_HELP = `
 <p>Some strict networks (offices, schools, hotels) block everything but web
   traffic. People on them can chat but cannot join calls, while calls work for
   everyone else. A TURN relay on a small second server fixes that; it is
-  optional, and <a href="${"https://docs.joinrift.app"}/turn/" target="_blank"
+  optional, and <a href="${"https://docs.nightbarn.app"}/turn/" target="_blank"
   rel="noopener">the guide</a> has every step.</p>`;
 
 const PROXY_HELP = `

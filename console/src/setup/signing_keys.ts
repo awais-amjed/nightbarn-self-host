@@ -1,7 +1,7 @@
 /**
  * The keypair GoTrue signs sessions with.
  *
- * Rift's edge functions verify a caller's JWT **locally, against the stack's
+ * Nightbarn's edge functions verify a caller's JWT **locally, against the stack's
  * public JWKS** rather than round-tripping to GoTrue on every request
  * (`_shared/jwt.ts`). That only works if sessions are signed with an
  * asymmetric key whose public half GoTrue publishes at

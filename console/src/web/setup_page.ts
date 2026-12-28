@@ -56,11 +56,11 @@ export function setupPage(
   const advanced = fields.filter((f) => f.advanced).map(draw).join("");
 
   return shell(
-    "Set up your Rift server",
+    "Set up your Nightbarn server",
     `<p class="eyebrow">Setup</p>
-<h1>Set up your Rift server</h1>
+<h1>Set up your Nightbarn server</h1>
 <p class="sub">Everything not filled in here is generated. The
-  <a href="https://docs.joinrift.app/install/" target="_blank" rel="noopener">installation
+  <a href="https://docs.nightbarn.app/install/" target="_blank" rel="noopener">installation
   guide</a> explains each choice.</p>
 
 ${

@@ -36,7 +36,7 @@ export function announce(options: { configured: boolean }): void {
   const rule = "\u2500".repeat(58);
 
   console.log(`\n${rule}`);
-  console.log("  Rift console");
+  console.log("  Nightbarn console");
   console.log(`  http://localhost:${consolePort()}`);
   if (options.configured) {
     console.log(`  Lost the password? ${RESET_COMMAND}`);

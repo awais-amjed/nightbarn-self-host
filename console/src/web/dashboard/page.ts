@@ -32,7 +32,7 @@ export function dashboardPage(domain: string, localTesting = false): string {
   ).join("\n");
 
   return shell(
-    "Rift console",
+    "Nightbarn console",
     // Escaped like every other operator-supplied value on this page. The
     // domain comes out of `.env`, which somebody may have written by hand.
     `<p class="eyebrow">Server console${chip}</p>

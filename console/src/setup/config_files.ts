@@ -80,7 +80,7 @@ export function placeholders(context: RenderContext): Record<string, string> {
 export function renderEnv(context: RenderContext): string {
   const { secrets } = context;
   const lines = [
-    "# Written by the Rift console. Every value here was generated; none of it",
+    "# Written by the Nightbarn console. Every value here was generated; none of it",
     "# needs to be edited by hand, and changing JWT_SECRET invalidates both API",
     "# keys below and every session already issued.",
     "",
@@ -610,7 +610,7 @@ export async function refreshFileCeiling(
     await Deno.writeTextFile(path, renderOverride(behindCaddy, maxFileBytes));
     return "written";
   }
-  if (!existing.startsWith(OVERRIDE_MARK)) return "foreign";
+  if (!isConsoleOverride(existing)) return "foreign";
 
   const block = storageBlock(maxFileBytes);
   const wanted = STORAGE_BLOCK.test(existing)
@@ -663,7 +663,15 @@ export const LIVEKIT_AUDIO_FLAGS = [
 ];
 
 /** The first line of every override this console writes. */
-export const OVERRIDE_MARK = "# Written by the Rift console";
+const OVERRIDE_MARK = "# Written by the Nightbarn console";
+
+/** What consoles up to 1.9.7 wrote there, before the app was renamed. */
+const OLD_OVERRIDE_MARK = "# Written by the Rift console";
+
+/** Whether [text] is an override a console wrote, not one of the operator's own. */
+export function isConsoleOverride(text: string): boolean {
+  return text.startsWith(OVERRIDE_MARK) || text.startsWith(OLD_OVERRIDE_MARK);
+}
 
 /** The name compose picks up without being told. */
 export const OVERRIDE_FILE = "docker-compose.override.yml";
@@ -699,7 +707,7 @@ export async function writeOverride(
 ): Promise<boolean> {
   const path = join(projectDir, OVERRIDE_FILE);
   const existing = await Deno.readTextFile(path).catch(() => null);
-  const theirs = existing !== null && !existing.startsWith(OVERRIDE_MARK);
+  const theirs = existing !== null && !isConsoleOverride(existing);
   if (theirs && publishing.apiPort === null) return false;
   await Deno.writeTextFile(path, renderOverride(publishing, maxFileBytes));
   return true;

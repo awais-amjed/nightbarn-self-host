@@ -1,7 +1,7 @@
 /**
- * Central's pass for joining through a link that needs a Rift account.
+ * Central's pass for joining through a link that needs a Nightbarn account.
  *
- * A server cannot tell a Rift account from an identity made a moment ago, so
+ * A server cannot tell a Nightbarn account from an identity made a moment ago, so
  * central vouches: for a signed-in account with a confirmed email, its
  * `server_pass` function signs a pass naming this server, the one identity
  * that will join with it, five minutes of life, and a **tag** — the same for

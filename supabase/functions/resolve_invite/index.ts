@@ -94,7 +94,7 @@ Deno.serve(async (req) => {
       server_id: serverId,
       server_name: server?.[DBSchema.servers.name] ?? null,
       server_icon: server?.[DBSchema.servers.iconUrl] ?? null,
-      // Whether joining through this link needs a Rift account, so the app
+      // Whether joining through this link needs a Nightbarn account, so the app
       // can say so before anybody signs in (030).
       needs_account: invite[DBSchema.invites.needsAccount] === true,
       // The address a pass for this server must name: central makes the tag

@@ -7,6 +7,6 @@ repository's AGPL, and its text is in `../LICENSE-APACHE-2.0`.
 
 It is what `supabase/edge-runtime` boots (`--main-service`): it reads the first
 path segment, spawns a worker for `/home/deno/functions/<name>`, and hands it
-the request. Rift's own functions never see it, and it has no Rift-specific
-behaviour — but nothing runs without it, and it is not one of Rift's functions in
+the request. Nightbarn's own functions never see it, and it has no Nightbarn-specific
+behaviour — but nothing runs without it, and it is not one of Nightbarn's functions in
 `supabase/functions/`. Hence a template.

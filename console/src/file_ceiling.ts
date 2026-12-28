@@ -18,8 +18,8 @@ import { readEnvFile, updateSetting } from "./env_file.ts";
 import { type PostgresTarget, runSql } from "./postgres.ts";
 import {
   type CeilingRefresh,
+  isConsoleOverride,
   OVERRIDE_FILE,
-  OVERRIDE_MARK,
   refreshFileCeiling,
 } from "./setup/config_files.ts";
 import { maxFileMbFrom, megabytes, validFileMb } from "./setup/options.ts";
@@ -47,7 +47,7 @@ export async function recordFileCeiling(
 /** Whether the compose override is one the operator wrote themselves. */
 async function overrideIsTheirs(projectDir: string): Promise<boolean> {
   const text = await Deno.readTextFile(join(projectDir, OVERRIDE_FILE)).catch(() => null);
-  return text !== null && !text.startsWith(OVERRIDE_MARK);
+  return text !== null && !isConsoleOverride(text);
 }
 
 /** The ceiling as the dashboard shows it. */
