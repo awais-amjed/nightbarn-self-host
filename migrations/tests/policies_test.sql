@@ -16905,4 +16905,105 @@ BEGIN
 END $$;
 RESET ROLE;
 
+-- ── 094: the owner role's colour is its holder's ────────────
+-- `set_owner_role_color` moves the colour and nothing else, for the one
+-- person holding the role. Everybody else is refused, and `roles_update`
+-- still lets nobody write the row.
+INSERT INTO auth.users (id) VALUES
+  ('94949494-0000-4000-8000-000000000001'),  -- olive, the owner
+  ('94949494-0000-4000-8000-000000000002'),  -- ada, an admin
+  ('94949494-0000-4000-8000-000000000003');  -- otto, another server's owner
+INSERT INTO servers (id, name, livekit_url) VALUES
+  ('94940000-0000-4000-8000-000000000001', 'Colour 094', 'ws://colour094.test:7880'),
+  ('94940000-0000-4000-8000-000000000002', 'Other 094', 'ws://other094.test:7880');
+INSERT INTO users (id, server_id, username, display_name, public_key, stable_id, chat_public_key)
+VALUES
+  ('94949494-0000-4000-8000-000000000001', '94940000-0000-4000-8000-000000000001',
+   'olive', 'Olive', 'pk-olive', 'sid-olive-094', 'chat-olive'),
+  ('94949494-0000-4000-8000-000000000002', '94940000-0000-4000-8000-000000000001',
+   'ada', 'Ada', 'pk-ada-094', 'sid-ada-094', 'chat-ada-094'),
+  ('94949494-0000-4000-8000-000000000003', '94940000-0000-4000-8000-000000000002',
+   'otto', 'Otto', 'pk-otto', 'sid-otto-094', 'chat-otto');
+INSERT INTO member_roles (user_id, role_id)
+SELECT u.id, r.id FROM users u JOIN roles r ON r.server_id = u.server_id
+ WHERE (u.id = '94949494-0000-4000-8000-000000000001' AND r.is_owner)
+    OR (u.id = '94949494-0000-4000-8000-000000000002' AND r.name = 'Admin')
+    OR (u.id = '94949494-0000-4000-8000-000000000003' AND r.is_owner)
+ON CONFLICT DO NOTHING;
+SELECT app.sync_permission_cache(id) FROM users
+ WHERE server_id IN ('94940000-0000-4000-8000-000000000001',
+                     '94940000-0000-4000-8000-000000000002');
+
+DO $$
+DECLARE
+  v_srv   UUID := '94940000-0000-4000-8000-000000000001';
+  v_other UUID := '94940000-0000-4000-8000-000000000002';
+  v_was   roles%ROWTYPE;
+  v_now   roles%ROWTYPE;
+  v_n     INTEGER;
+BEGIN
+  IF NOT has_function_privilege('authenticated', 'public.set_owner_role_color(text)', 'EXECUTE')
+     OR has_function_privilege('anon', 'public.set_owner_role_color(text)', 'EXECUTE') THEN
+    RAISE EXCEPTION 'FAIL: set_owner_role_color is not a member''s alone';
+  END IF;
+  SELECT * INTO v_was FROM roles WHERE server_id = v_srv AND is_owner;
+
+  PERFORM pg_temp.as_member('94949494-0000-4000-8000-000000000001');
+  SET LOCAL ROLE authenticated;
+  PERFORM set_owner_role_color('#FBBF24');
+  -- The row itself is still nobody's to write, its holder's included.
+  UPDATE roles SET name = 'Boss', color = '#000000' WHERE server_id = v_srv AND is_owner;
+  GET DIAGNOSTICS v_n = ROW_COUNT;
+  RESET ROLE;
+  IF v_n <> 0 THEN
+    RAISE EXCEPTION 'FAIL: the owner wrote the owner role''s row directly';
+  END IF;
+  SELECT * INTO v_now FROM roles WHERE server_id = v_srv AND is_owner;
+  IF v_now.color IS DISTINCT FROM '#FBBF24' THEN
+    RAISE EXCEPTION 'FAIL: the owner role is drawn in %', v_now.color;
+  END IF;
+  v_was.color := v_now.color;
+  IF v_was IS DISTINCT FROM v_now THEN
+    RAISE EXCEPTION 'FAIL: more than the colour moved';
+  END IF;
+  IF (SELECT color FROM roles WHERE server_id = v_other AND is_owner) IS NOT NULL THEN
+    RAISE EXCEPTION 'FAIL: another server''s owner role was coloured too';
+  END IF;
+
+  -- Not a colour, refused by the column's own check.
+  SET LOCAL ROLE authenticated;
+  BEGIN
+    PERFORM set_owner_role_color('red');
+    RAISE EXCEPTION 'FAIL: "red" was taken as a colour';
+  EXCEPTION WHEN check_violation THEN NULL;
+  END;
+  RESET ROLE;
+
+  -- An admin may not.
+  PERFORM pg_temp.as_member('94949494-0000-4000-8000-000000000002');
+  SET LOCAL ROLE authenticated;
+  BEGIN
+    PERFORM set_owner_role_color('#22C55E');
+    RAISE EXCEPTION 'FAIL: an admin coloured the owner role';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM <> 'not_owner' THEN RAISE; END IF;
+  END;
+  RESET ROLE;
+  IF (SELECT color FROM roles WHERE server_id = v_srv AND is_owner)
+     IS DISTINCT FROM '#FBBF24' THEN
+    RAISE EXCEPTION 'FAIL: a refused colour was kept';
+  END IF;
+
+  -- And back to none.
+  PERFORM pg_temp.as_member('94949494-0000-4000-8000-000000000001');
+  SET LOCAL ROLE authenticated;
+  PERFORM set_owner_role_color(NULL);
+  RESET ROLE;
+  IF (SELECT color FROM roles WHERE server_id = v_srv AND is_owner) IS NOT NULL THEN
+    RAISE EXCEPTION 'FAIL: the owner role kept its colour';
+  END IF;
+  RAISE NOTICE 'ok  the owner role''s colour is its holder''s to set, and nothing else of it (094)';
+END $$;
+RESET ROLE;
+
 ROLLBACK;
