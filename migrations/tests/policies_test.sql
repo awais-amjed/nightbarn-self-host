@@ -17006,4 +17006,105 @@ BEGIN
 END $$;
 RESET ROLE;
 
+-- ── 095: a webhook can be renamed ───────────────────────────
+-- `rename_webhook` moves the name and nothing else, for whoever may manage
+-- webhooks on that server. The row itself stays nobody's to write.
+INSERT INTO auth.users (id) VALUES
+  ('95959595-0000-4000-8000-000000000001');  -- pat, a plain member of Colour 094
+INSERT INTO users (id, server_id, username, display_name, public_key, stable_id, chat_public_key)
+VALUES
+  ('95959595-0000-4000-8000-000000000001', '94940000-0000-4000-8000-000000000001',
+   'pat', 'Pat', 'pk-pat-095', 'sid-pat-095', 'chat-pat-095');
+SELECT app.sync_permission_cache('95959595-0000-4000-8000-000000000001');
+INSERT INTO channels (id, server_id, name, channel_type) VALUES
+  ('95951111-0000-4000-8000-000000000001', '94940000-0000-4000-8000-000000000001',
+   'builds-095', 'text');
+INSERT INTO webhooks (id, server_id, channel_id, created_by, name, secret_hash) VALUES
+  ('95952222-0000-4000-8000-000000000001', '94940000-0000-4000-8000-000000000001',
+   '95951111-0000-4000-8000-000000000001', '94949494-0000-4000-8000-000000000001',
+   'Bulids', encode(sha256(repeat('a', 64)::bytea), 'hex'));
+
+DO $$
+DECLARE
+  v_hook UUID := '95952222-0000-4000-8000-000000000001';
+  v_was  webhooks%ROWTYPE;
+  v_now  webhooks%ROWTYPE;
+  v_got  TEXT;
+BEGIN
+  IF NOT has_function_privilege('authenticated', 'public.rename_webhook(uuid,text)', 'EXECUTE')
+     OR has_function_privilege('anon', 'public.rename_webhook(uuid,text)', 'EXECUTE') THEN
+    RAISE EXCEPTION 'FAIL: rename_webhook is not a member''s alone';
+  END IF;
+  -- One message under the old name, to see it keep it. Posted with nobody
+  -- signed in, as the edge function does.
+  PERFORM set_config('request.jwt.claims', '', true);
+  PERFORM post_webhook_message(repeat('a', 64), 'first');
+  SELECT * INTO v_was FROM webhooks WHERE id = v_hook;
+
+  -- A plain member, and another server's owner.
+  PERFORM pg_temp.as_member('95959595-0000-4000-8000-000000000001');
+  SET LOCAL ROLE authenticated;
+  v_got := rename_webhook(v_hook, 'Mine') ->> 'reason';
+  RESET ROLE;
+  IF v_got <> 'forbidden' THEN
+    RAISE EXCEPTION 'FAIL: a plain member renaming a webhook got %', v_got;
+  END IF;
+  PERFORM pg_temp.as_member('94949494-0000-4000-8000-000000000003');
+  SET LOCAL ROLE authenticated;
+  v_got := rename_webhook(v_hook, 'Mine') ->> 'reason';
+  RESET ROLE;
+  IF v_got <> 'no_such_webhook' THEN
+    RAISE EXCEPTION 'FAIL: another server''s owner renaming a webhook got %', v_got;
+  END IF;
+
+  PERFORM pg_temp.as_member('94949494-0000-4000-8000-000000000002');
+  SET LOCAL ROLE authenticated;
+  v_got := rename_webhook(v_hook, '   ') ->> 'reason';
+  IF v_got <> 'bad_name' THEN
+    RAISE EXCEPTION 'FAIL: a blank name got %', v_got;
+  END IF;
+  v_got := rename_webhook(v_hook, NULL) ->> 'reason';
+  IF v_got <> 'bad_name' THEN
+    RAISE EXCEPTION 'FAIL: no name got %', v_got;
+  END IF;
+  RESET ROLE;
+  SELECT * INTO v_now FROM webhooks WHERE id = v_hook;
+  IF v_was IS DISTINCT FROM v_now THEN
+    RAISE EXCEPTION 'FAIL: a refused rename moved the row';
+  END IF;
+
+  SET LOCAL ROLE authenticated;
+  v_got := rename_webhook(v_hook, '  Builds  ') ->> 'reason';
+  RESET ROLE;
+  SELECT * INTO v_now FROM webhooks WHERE id = v_hook;
+  IF v_got <> 'ok' OR v_now.name <> 'Builds' THEN
+    RAISE EXCEPTION 'FAIL: an admin''s rename got % and left %', v_got, v_now.name;
+  END IF;
+  v_was.name := v_now.name;
+  IF v_was IS DISTINCT FROM v_now THEN
+    RAISE EXCEPTION 'FAIL: more than the name moved';
+  END IF;
+
+  -- The same URL posts on, under the new name; what it said before keeps the old.
+  PERFORM set_config('request.jwt.claims', '', true);
+  PERFORM post_webhook_message(repeat('a', 64), 'second');
+  IF (SELECT array_agg(origin_name ORDER BY id) FROM messages WHERE webhook_id = v_hook)
+     IS DISTINCT FROM ARRAY['Bulids', 'Builds'] THEN
+    RAISE EXCEPTION 'FAIL: the messages are signed %',
+      (SELECT array_agg(origin_name ORDER BY id) FROM messages WHERE webhook_id = v_hook);
+  END IF;
+
+  -- And the row is still not theirs to write.
+  PERFORM pg_temp.as_member('94949494-0000-4000-8000-000000000002');
+  SET LOCAL ROLE authenticated;
+  BEGIN
+    UPDATE webhooks SET name = 'Direct' WHERE id = v_hook;
+    RAISE EXCEPTION 'FAIL: an admin wrote a webhook''s row directly';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+  RESET ROLE;
+  RAISE NOTICE 'ok  a webhook is renamed by whoever manages webhooks, and only renamed (095)';
+END $$;
+RESET ROLE;
+
 ROLLBACK;
