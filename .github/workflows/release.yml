@@ -97,5 +97,5 @@ jobs:
           pre=()
           [[ $VERSION == *-* ]] && pre=(--prerelease)
           gh release create "$GITHUB_REF_NAME" --verify-tag \
-            --title "nightbarn-self-host $VERSION" --notes-file notes.md "${pre[@]}" \
+            --title "Nightbarn console $VERSION" --notes-file notes.md "${pre[@]}" \
             docker-compose.yml region-compose.yml
