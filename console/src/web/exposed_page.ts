@@ -12,7 +12,7 @@ import { shell } from "./shell.ts";
  */
 export function exposedPage(): string {
   return shell(
-    "Rift console",
+    "Nightbarn console",
     `<p class="eyebrow">Setup</p>
 <h1>Not from here</h1>
 <p class="sub">Set this up over the loopback first.</p>

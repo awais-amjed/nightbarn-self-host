@@ -1,18 +1,18 @@
 # Design of the self-hosted stack
 
-Why a Rift server is shaped the way it is. For running one, see the
-[self-hosting guide](https://docs.joinrift.app/); for what a client may call,
+Why a Nightbarn server is shaped the way it is. For running one, see the
+[self-hosting guide](https://docs.nightbarn.app/); for what a client may call,
 [`API.md`](../API.md).
 
 ## What this is
 
-A Rift server is a Supabase project (Postgres, PostgREST, GoTrue, Realtime,
+A Nightbarn server is a Supabase project (Postgres, PostgREST, GoTrue, Realtime,
 Storage, Edge Functions) plus a LiveKit server for voice and video. Both are
 ordinary open-source software with official images. Nothing here is a fork.
 
-Everything Rift adds on top is **data, not modified software**:
+Everything Nightbarn adds on top is **data, not modified software**:
 
-| What Rift adds | Where it goes |
+| What Nightbarn adds | Where it goes |
 |---|---|
 | Schema, policies, RPCs | `migrations/` — SQL applied to Postgres |
 | Server endpoints | `supabase/functions/` — Deno, mounted into the edge runtime |
@@ -47,7 +47,7 @@ from another machine over an SSH tunnel, not by exposing the port.
 
 The console configures **infrastructure**: the domain, the secrets, the
 containers, updates. It does not configure the **server** — name, icon,
-retention, upload limits, roles and members are all in the Rift app's own admin
+retention, upload limits, roles and members are all in the Nightbarn app's own admin
 UI, which talks to `update_server`. Two places to change one setting is how
 they end up disagreeing.
 
@@ -60,7 +60,7 @@ and swaps an opaque key for a signed ES256 JWT before the request reaches any
 service, so a client holding an older legacy key still works.
 
 Sessions are signed with a P-256 keypair generated at setup, not with the shared
-secret. That is not a preference: Rift's edge functions verify callers locally
+secret. That is not a preference: Nightbarn's edge functions verify callers locally
 against the JWKS GoTrue publishes, and a stack configured with only
 `JWT_SECRET` signs HS256 and publishes an empty JWKS — so every authenticated
 call fails while every container reports healthy.
@@ -75,7 +75,7 @@ local stack. The console reaches the admin API inside the Docker network.
 
 ## A server's address is permanent
 
-**Decided September 2026.** A Rift server is named once, and the name is what
+**Decided September 2026.** A Nightbarn server is named once, and the name is what
 moves when the machine does.
 
 Every member's identity is derived from the address they joined at — the SIWS
@@ -103,7 +103,7 @@ Two consequences worth stating plainly:
   proxy's to carry either way — it goes straight to UDP 7882, with TCP 7881 as
   a fallback, and those have to be open whichever proxy you use.
 - **Local testing is disposable.** The console offers it, and says on every page
-  load that the stack cannot become a real server. Use it to try Rift. A real
+  load that the stack cannot become a real server. Use it to try Nightbarn. A real
   server has a switch of its own — *Local testing* on the dashboard — which
   publishes the API and LiveKit on a LAN address and points every server's
   `livekit_url` there until it is switched back. That column is the only

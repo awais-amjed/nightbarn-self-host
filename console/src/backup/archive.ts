@@ -99,8 +99,8 @@ export function isPayloadPath(path: string): path is PayloadPath {
 export function restoreInstructions(manifest: Manifest, name: string): string {
   const domain = manifest.domain || "the same address this server had";
   const lines = [
-    "Restoring this Rift server",
-    "==========================",
+    "Restoring this Nightbarn server",
+    "================================",
     "",
     `1. Point ${domain} at the machine you are restoring onto. It has to be`,
     "   the same one: every member's identity on this server is derived from it.",
@@ -130,7 +130,7 @@ export function restoreInstructions(manifest: Manifest, name: string): string {
   }
   lines.push(
     "",
-    `Made ${manifest.createdAt} by Rift console ${manifest.consoleVersion}.`,
+    `Made ${manifest.createdAt} by Nightbarn console ${manifest.consoleVersion}.`,
     "",
   );
   return lines.join("\n");

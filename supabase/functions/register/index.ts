@@ -98,7 +98,7 @@ Deno.serve(async (req) => {
       );
     }
 
-    // Central's pass, for a link that needs a Rift account (see
+    // Central's pass, for a link that needs a Nightbarn account (see
     // `_shared/server_pass.ts`). Checked against the server the invite is
     // for and the identity signing in, and only its tag goes on: whether
     // the link needed one is `register_user`'s to say, so an unknown code
@@ -122,7 +122,7 @@ Deno.serve(async (req) => {
         // under its tag.
         if (!verified) {
           return CustomResponse.error(
-            "Rift couldn't vouch for your account. Try joining again.",
+            "Nightbarn couldn't vouch for your account. Try joining again.",
             EC.PASS_INVALID,
           );
         }
@@ -186,7 +186,7 @@ Deno.serve(async (req) => {
         );
       case "account_required":
         return CustomResponse.error(
-          "This link needs a Rift account. Sign in to Rift, or ask a member for another link.",
+          "This link needs a Nightbarn account. Sign in to Nightbarn, or ask a member for another link.",
           EC.ACCOUNT_REQUIRED,
         );
       // The account's ban, whichever identity it came back as.
@@ -197,7 +197,7 @@ Deno.serve(async (req) => {
       // the account.
       case "account_moved":
         return CustomResponse.error(
-          "This account is in this server under a newer identity. Sign in to your Rift account on this device to move it here.",
+          "This account is in this server under a newer identity. Sign in to your Nightbarn account on this device to move it here.",
           EC.ACCOUNT_IN_USE,
         );
       case "account_in_use":

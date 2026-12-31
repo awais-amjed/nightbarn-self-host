@@ -68,7 +68,7 @@ Deno.test("something that is not a sealed backup is refused by name", async () =
   await assertRejects(
     () => unseal(new TextEncoder().encode("plainly not encrypted at all, just text")),
     SealError,
-    "not an encrypted Rift backup",
+    "not an encrypted Nightbarn backup",
   );
 });
 

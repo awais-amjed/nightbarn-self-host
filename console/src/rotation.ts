@@ -154,7 +154,7 @@ export function livekitStatement(currentKey: string, next: LivekitCredentials): 
  *
  * Edited in place rather than re-rendered, unlike kong.yml, because this is the
  * one generated file operators are told to change: a busy server widens
- * `udp_port` to a range here (docs.joinrift.app/reference/#media), and
+ * `udp_port` to a range here (docs.nightbarn.app/reference/#media), and
  * rendering the template again would quietly put it back to a single port.
  *
  * Refuses rather than guesses when the current pair is not there. The message
@@ -190,7 +190,7 @@ export function withLivekitKey(
 /**
  * SQL keeping the database's own copy of the shared secret in step.
  *
- * Nothing in Rift's schema reads `app.settings.jwt_secret`, and PostgREST sets
+ * Nothing in Nightbarn's schema reads `app.settings.jwt_secret`, and PostgREST sets
  * its own per request. It is updated anyway because `jwt.sql` set it at first
  * boot, and a value that silently stops being true is a trap for whoever reads
  * it next.

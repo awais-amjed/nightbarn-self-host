@@ -15,7 +15,7 @@ const supabase = createClient(
  * Turn push notifications on (or off) for this server.
  *
  * This server cannot wake a phone by itself — an FCM token is scoped to the
- * Firebase project the app was built against, which is Rift's, not the
+ * Firebase project the app was built against, which is Nightbarn's, not the
  * operator's. So it relays through central over a credential the admin
  * enrolled there, and this endpoint is where that credential is put.
  *

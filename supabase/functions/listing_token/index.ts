@@ -16,7 +16,7 @@ const supabase = createClient(
  * Central owns the public directory and cannot tell who administers a server
  * here — it has never heard of this database, and the two identities are
  * unrelated: a member signs in here with a key derived on their device, and to
- * central with a Rift account. So central asks this server instead, and this
+ * central with a Nightbarn account. So central asks this server instead, and this
  * is where the answer starts.
  *
  * The token is returned to the admin's client, which hands it to central;

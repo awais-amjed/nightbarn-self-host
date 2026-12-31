@@ -42,7 +42,7 @@ const supabase = createClient(
  * in forwarded streams.
  *
  * Pegged to the one measurement there is: four cores forwarded 2,500 streams
- * with no loss (docs.joinrift.app/sizing/#calls). High starts well short of
+ * with no loss (docs.nightbarn.app/sizing/#calls). High starts well short of
  * that, because a box is rarely only a LiveKit and a screen share is worth
  * hundreds of voice streams in bandwidth.
  */

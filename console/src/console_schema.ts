@@ -50,10 +50,10 @@ REVOKE ALL ON ${SCHEMA}.migrations, ${SCHEMA}.state
   FROM PUBLIC, anon, authenticated;
 
 COMMENT ON TABLE ${SCHEMA}.migrations IS
-  'Which files in migrations/ have run here. Managed by the Rift console; do not edit by hand.';
+  'Which files in migrations/ have run here. Managed by the Nightbarn console; do not edit by hand.';
 
 COMMENT ON TABLE ${SCHEMA}.state IS
-  'Small facts the Rift console keeps about this stack — the release last '
+  'Small facts the Nightbarn console keeps about this stack — the release last '
   'applied, and whether voice is currently pointed at a LAN address. Managed '
   'by the console; do not edit by hand.';
 `;

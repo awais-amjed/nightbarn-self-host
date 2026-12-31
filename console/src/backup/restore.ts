@@ -2,7 +2,7 @@
  * Bringing a server back from a backup file extracted beside the compose file.
  *
  * Runs from the console's start (boot.ts), at the one point a restore can
- * safely happen: the stack is up, and the database has no Rift schema at all.
+ * safely happen: the stack is up, and the database has no Nightbarn schema at all.
  * Anything else — a database with data in it — is never overwritten by a
  * backup that happens to be lying in the folder.
  */

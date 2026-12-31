@@ -89,7 +89,7 @@ Deno.test("every help box links to the docs", () => {
   for (const box of boxes) {
     const end = box.indexOf("</div>");
     assert(
-      box.slice(0, end).includes('href="https://docs.joinrift.app/'),
+      box.slice(0, end).includes('href="https://docs.nightbarn.app/'),
       `a help box has no docs link: ${box.slice(0, 80)}`,
     );
   }

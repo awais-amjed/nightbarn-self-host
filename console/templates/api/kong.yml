@@ -3,10 +3,10 @@
 # filled in at setup; the `$(...)` expressions below are Kong's own and must
 # survive rendering untouched.
 #
-# Trimmed to the routes Rift uses. Upstream's file also publishes GraphQL, the
-# OpenAPI roots, SAML/SSO, pg-meta, MCP and the Studio dashboard — every one of
-# them a way in that no Rift client ever calls, on a server that is meant to be
-# exposed to the internet.
+# Trimmed to the routes Nightbarn uses. Upstream's file also publishes GraphQL,
+# the OpenAPI roots, SAML/SSO, pg-meta, MCP and the Studio dashboard — every one
+# of them a way in that no Nightbarn client ever calls, on a server that is
+# meant to be exposed to the internet.
 _format_version: "2.1"
 _transform: true
 
@@ -290,7 +290,7 @@ services:
             config:
               access:
                 - |
-                    return kong.response.exit(200, [==[<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Rift server</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#08080B;color:#F4F4F8;font:16px/1.6 system-ui,sans-serif}main{max-width:440px;padding:24px;text-align:center}h1{font-size:24px;margin:0 0 8px}p{color:#8B8C96;margin:0 0 14px}a{color:#9BA3FF}</style></head><body><main><h1>This is a Rift server</h1><p>{{DOMAIN}} is up and running.</p><p>To join it, open your invite link in the Rift app.</p><p><a href="https://joinrift.app">Get Rift</a></p></main></body></html>]==], { ["Content-Type"] = "text/html; charset=utf-8" })
+                    return kong.response.exit(200, [==[<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Nightbarn server</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#08080B;color:#F4F4F8;font:16px/1.6 system-ui,sans-serif}main{max-width:440px;padding:24px;text-align:center}h1{font-size:24px;margin:0 0 8px}p{color:#8B8C96;margin:0 0 14px}a{color:#9BA3FF}</style></head><body><main><h1>This is a Nightbarn server</h1><p>{{DOMAIN}} is up and running.</p><p>To join it, open your invite link in the Nightbarn app.</p><p><a href="https://nightbarn.app">Get Nightbarn</a></p></main></body></html>]==], { ["Content-Type"] = "text/html; charset=utf-8" })
       - name: status-healthz
         strip_path: false
         paths:

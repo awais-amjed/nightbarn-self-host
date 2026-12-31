@@ -9,9 +9,9 @@ import { shell, STREAM_SCRIPT } from "./shell.ts";
  */
 export function restorePage(): string {
   return shell(
-    "Restore your Rift server",
+    "Restore your Nightbarn server",
     `<p class="eyebrow">Restore</p>
-<h1>Restore your Rift server</h1>
+<h1>Restore your Nightbarn server</h1>
 <p class="sub">An encrypted backup is next to the compose file.</p>
 
 <form id="form" class="panel">

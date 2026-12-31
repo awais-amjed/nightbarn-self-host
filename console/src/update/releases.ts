@@ -11,7 +11,14 @@
 /** Where the releases are published. */
 export const REPOSITORY = "awais-amjed/rift-self-host";
 
-/** The console image, without a tag. Every release is pushed under its version. */
+/**
+ * The console image, without a tag. Every release is pushed under its version.
+ *
+ * It keeps the name from before the app was renamed. A console up to 1.9.7
+ * downloads every later release by this name, and refuses an edited compose
+ * file that names the new console any other way, so a new name would strand
+ * the servers whose compose file somebody has edited.
+ */
 export const CONSOLE_IMAGE = "ghcr.io/awais-amjed/rift-console";
 
 /** One published release. */

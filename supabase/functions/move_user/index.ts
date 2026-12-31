@@ -15,7 +15,7 @@ import { roomParticipantsAcross, roomServicesFrom, voiceUserId } from "../_share
  * who is already in a call: there is no way to make a client join from nothing.
  *
  * This is a **signal, not a server-side move**. LiveKit can relocate a
- * participant between rooms itself, but Rift's channels are end-to-end
+ * participant between rooms itself, but Nightbarn's channels are end-to-end
  * encrypted and the client is what holds the keys — a connection dragged
  * sideways underneath it would be sitting in a room whose key it never fetched,
  * with the sidebar, presence and chat all still pointing at the old channel. So

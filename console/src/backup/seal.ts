@@ -268,7 +268,7 @@ export function unsealStream(
         // file that is not a backup at all should say so, not claim to be a
         // backup cut short.
         if (!startsLikeMagic(buffer)) {
-          throw new SealError("This is not an encrypted Rift backup.");
+          throw new SealError("This is not an encrypted Nightbarn backup.");
         }
         if (buffer.length < HEADER_BYTES) return;
         const view = new DataView(buffer.buffer, buffer.byteOffset, buffer.length);
@@ -302,7 +302,7 @@ export function unsealStream(
     },
     async flush(controller) {
       if (key === null && !startsLikeMagic(buffer)) {
-        throw new SealError("This is not an encrypted Rift backup.");
+        throw new SealError("This is not an encrypted Nightbarn backup.");
       }
       if (key === null || held === null || buffer.length > 0) {
         throw new SealError("This backup is incomplete — the file was cut short.");

@@ -8,7 +8,7 @@
  * come through a web page to say so.
  *
  * Ports are here rather than fixed in the compose file because the two hosts
- * most likely to run a Rift server are the two most likely to have something
+ * most likely to run a Nightbarn server are the two most likely to have something
  * on port 80 already: a VPS with another site, and a home machine.
  */
 import {
@@ -102,7 +102,7 @@ export const defaults: SetupOptions = {
   ownProxy: false,
   proxyPort: 8000,
   domain: "",
-  serverName: "Rift",
+  serverName: "Nightbarn",
   consolePassword: "",
   // Loopback, because this interface can replace any container on the host.
   consoleBind: "127.0.0.1",
@@ -178,7 +178,7 @@ export const fields: OptionField[] = [
     only: "domain",
     hint: "Must already point at this machine. Unless you bring your own " +
       "reverse proxy below, the HTTP and HTTPS ports must be reachable and a " +
-      "certificate is fetched automatically. Rift will not work over plain " +
+      "certificate is fetched automatically. Nightbarn will not work over plain " +
       "HTTP: Android blocks it, so the server would be invisible to every " +
       "phone.",
   },
@@ -191,7 +191,7 @@ export const fields: OptionField[] = [
     hint: "A throwaway server on your LAN, over plain HTTP, with no domain and " +
       "no certificate. Phones cannot reach it, and it cannot be turned into a " +
       "real server later — a server's address is part of every member's " +
-      "identity. Use it to try Rift, then build a real one.",
+      "identity. Use it to try Nightbarn, then build a real one.",
   },
   {
     key: "localAddress",

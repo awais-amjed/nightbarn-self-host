@@ -5,6 +5,7 @@ import {
   assertThrows,
 } from "jsr:@std/assert@1";
 import { parseEnv } from "../env_file.ts";
+import { readFileCeiling } from "../file_ceiling.ts";
 import {
   behindCaddy,
   LIVEKIT_AUDIO_FLAGS,
@@ -21,6 +22,7 @@ import {
   restoreMissingConfig,
   secretsFromEnv,
   signingSettings,
+  writeOverride,
 } from "./config_files.ts";
 import { defaults, megabytes } from "./options.ts";
 import { generateSecrets } from "./secrets.ts";
@@ -341,6 +343,34 @@ Deno.test("the file limit is changed in place, whatever else the override says",
     await Deno.writeTextFile(path, "services:\n  kong: {}\n");
     assertEquals(await refreshFileCeiling(dir, MB_500), "foreign");
     assertEquals(await read(), "services:\n  kong: {}\n");
+  } finally {
+    await Deno.remove(dir, { recursive: true });
+  }
+});
+
+Deno.test("an override written under the old name is still the console's", async () => {
+  // Every console up to 1.9.7 signed the file as Rift's. Taken for the
+  // operator's own, its file limit could never be changed again.
+  const dir = await Deno.makeTempDir({ prefix: "rift-old-mark-" });
+  try {
+    const path = `${dir}/${OVERRIDE_FILE}`;
+    const written = renderOverride(behindCaddy, MB_500);
+    const older = written.replace("the Nightbarn console", "the Rift console");
+    assert(older !== written);
+
+    await Deno.writeTextFile(path, older);
+    assertEquals((await readFileCeiling(dir)).managed, true);
+    assertEquals(await refreshFileCeiling(dir, megabytes(200)), "written");
+
+    await Deno.writeTextFile(path, older);
+    assertEquals(await writeOverride(dir, behindCaddy, megabytes(200)), true);
+    assertEquals(
+      await Deno.readTextFile(path),
+      renderOverride(behindCaddy, megabytes(200)),
+    );
+
+    await Deno.writeTextFile(path, "services:\n  kong: {}\n");
+    assertEquals((await readFileCeiling(dir)).managed, false);
   } finally {
     await Deno.remove(dir, { recursive: true });
   }

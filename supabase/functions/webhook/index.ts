@@ -11,7 +11,7 @@ import * as EC from "../_shared/error_codes.ts";
  *   { "text": "build passed" }          (also accepts "content", or a raw body)
  *
  * **Deploy with `--no-verify-jwt`.** The whole point of a webhook is that the
- * caller cannot log in: GitHub holds no Rift identity and never will. The URL
+ * caller cannot log in: GitHub holds no Nightbarn identity and never will. The URL
  * is the credential, which is why `post_webhook_message` hashes it, rate-limits
  * it, and answers every kind of failure the same way.
  *

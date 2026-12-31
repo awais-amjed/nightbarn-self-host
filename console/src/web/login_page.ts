@@ -4,7 +4,7 @@ import { shell } from "./shell.ts";
 /** The login form. */
 export function loginPage(failed: boolean): string {
   return shell(
-    "Rift console",
+    "Nightbarn console",
     `<p class="eyebrow">Server console</p>
 <h1>Sign in</h1>
 <p class="sub">Setup showed this password once. Lost it? Beside your
