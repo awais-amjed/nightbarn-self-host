@@ -20,7 +20,7 @@
 
 services:
   livekit:
-    image: livekit/livekit-server:v1.13
+    image: livekit/livekit-server:v1.14
     restart: unless-stopped
     # Who counts as speaking, as on the main server (its docker-compose.yml
     # says what these do and why). Its config file is the variable below.
