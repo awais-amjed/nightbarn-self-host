@@ -14,7 +14,7 @@ export const REPOSITORY = "awais-amjed/rift-self-host";
 /**
  * The console image, without a tag. Every release is pushed under its version.
  *
- * It keeps the name from before the app was renamed. A console up to 1.9.7
+ * It keeps the name from before the app was renamed. A console up to 1.9.8
  * downloads every later release by this name, and refuses an edited compose
  * file that names the new console any other way, so a new name would strand
  * the servers whose compose file somebody has edited.

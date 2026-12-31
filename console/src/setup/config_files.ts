@@ -665,7 +665,7 @@ export const LIVEKIT_AUDIO_FLAGS = [
 /** The first line of every override this console writes. */
 const OVERRIDE_MARK = "# Written by the Nightbarn console";
 
-/** What consoles up to 1.9.7 wrote there, before the app was renamed. */
+/** What consoles up to 1.9.8 wrote there, before the app was renamed. */
 const OLD_OVERRIDE_MARK = "# Written by the Rift console";
 
 /** Whether [text] is an override a console wrote, not one of the operator's own. */

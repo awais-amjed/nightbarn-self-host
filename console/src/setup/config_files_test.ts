@@ -349,7 +349,7 @@ Deno.test("the file limit is changed in place, whatever else the override says",
 });
 
 Deno.test("an override written under the old name is still the console's", async () => {
-  // Every console up to 1.9.7 signed the file as Rift's. Taken for the
+  // Every console up to 1.9.8 signed the file as Rift's. Taken for the
   // operator's own, its file limit could never be changed again.
   const dir = await Deno.makeTempDir({ prefix: "rift-old-mark-" });
   try {
