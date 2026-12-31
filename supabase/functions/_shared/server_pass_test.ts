@@ -1,7 +1,7 @@
 import { assertEquals } from "jsr:@std/assert@1";
 import { CENTRAL_PASS_PUBLIC_KEY, verifyServerPass, web3KeyMatches } from "./server_pass.ts";
 
-// A pass as central makes one (`server_pass` in rift-central): the payload's
+// A pass as central makes one (`server_pass` in nightbarn-central): the payload's
 // JSON bytes, signed with Ed25519, each half base64url.
 const b64url = (bytes: Uint8Array) =>
   btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_")

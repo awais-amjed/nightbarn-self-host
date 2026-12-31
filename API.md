@@ -268,7 +268,7 @@ rule above lived only here, and over PostgREST a member could insert version
 
 ### Push runs on central, for everyone
 
-`push_send` lives on the central project (the `rift-central` repository) and is the
+`push_send` lives on the central project (the `nightbarn-central` repository) and is the
 only thing holding FCM credentials. It has to be: registration tokens are scoped
 to the Firebase project an app was built against, so only the holder of Nightbarn's
 credentials can wake a Nightbarn install — and self-hosted operators cannot be handed
@@ -344,7 +344,7 @@ the background and a wake for the same message say it once. A press on one opens
 its conversation, from a cold start too.
 
 `push_send` is central's, not a server's, and deploying it is documented in the
-`rift-central` repository beside the function itself.
+`nightbarn-central` repository beside the function itself.
 
 ### A webhook rings its own doorbell
 
@@ -436,7 +436,7 @@ silent re-login still triggers.
 ## Database schema
 
 Defined by `migrations/`, run in order on a fresh instance. The central
-project has its own set, in the `rift-central` repository.
+project has its own set, in the `nightbarn-central` repository.
 
 The baseline, `001` to `008`, is split by *kind* rather than by feature, so an
 object is defined in exactly one place and the order is a dependency order.

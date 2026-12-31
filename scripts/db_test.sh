@@ -15,7 +15,7 @@
 # The suite ends in ROLLBACK and the database is dropped afterwards, so this
 # writes nothing anywhere.
 #
-# The central tier has its own, in the `rift-central` repository.
+# The central tier has its own, in the `nightbarn-central` repository.
 #
 #   ./scripts/db_test.sh
 set -euo pipefail

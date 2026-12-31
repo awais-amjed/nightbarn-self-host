@@ -1,4 +1,4 @@
-# Developing rift-self-host
+# Developing nightbarn-self-host
 
 How this repository is laid out, how to build and test it, and what has been
 proved against a real stack. The design reasons are in [`DESIGN.md`](DESIGN.md).

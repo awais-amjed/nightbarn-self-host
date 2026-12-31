@@ -67,7 +67,7 @@ jobs:
           tags: ${{ steps.plan.outputs.tags }}
           # Links the package on GitHub's registry to this repository.
           labels: |
-            org.opencontainers.image.source=https://github.com/awais-amjed/rift-self-host
+            org.opencontainers.image.source=https://github.com/awais-amjed/nightbarn-self-host
             org.opencontainers.image.version=${{ steps.plan.outputs.version }}
             org.opencontainers.image.licenses=AGPL-3.0-only
           cache-from: type=gha
@@ -97,5 +97,5 @@ jobs:
           pre=()
           [[ $VERSION == *-* ]] && pre=(--prerelease)
           gh release create "$GITHUB_REF_NAME" --verify-tag \
-            --title "rift-self-host $VERSION" --notes-file notes.md "${pre[@]}" \
+            --title "nightbarn-self-host $VERSION" --notes-file notes.md "${pre[@]}" \
             docker-compose.yml region-compose.yml

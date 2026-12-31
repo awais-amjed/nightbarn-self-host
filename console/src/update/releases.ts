@@ -9,7 +9,7 @@
  */
 
 /** Where the releases are published. */
-export const REPOSITORY = "awais-amjed/rift-self-host";
+export const REPOSITORY = "awais-amjed/nightbarn-self-host";
 
 /**
  * The console image, without a tag. Every release is pushed under its version.

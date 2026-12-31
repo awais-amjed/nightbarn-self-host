@@ -1,4 +1,4 @@
-# rift-self-host
+# nightbarn-self-host
 
 Run your own [Nightbarn](https://nightbarn.app) server: chat, voice, video and screen
 sharing for your community, on a machine you control. Messages and calls are
@@ -69,7 +69,7 @@ alone; add the block from `console/templates/livekit/livekit.yaml` by hand. A
 call region set up from its own `livekit.yaml` needs it too; one run from
 `region-compose.yml` has it ([call regions](https://docs.nightbarn.app/regions/)).
 
-The console image is [`ghcr.io/awais-amjed/rift-console`](https://github.com/awais-amjed/rift-self-host/pkgs/container/rift-console),
+The console image is [`ghcr.io/awais-amjed/rift-console`](https://github.com/awais-amjed/nightbarn-self-host/pkgs/container/rift-console),
 for amd64 and arm64, tagged with each release's version. The compose file names
 the console by version, so a bare `docker compose pull` changes nothing.
 It keeps the name from when the app was called Rift, as do the containers and
@@ -147,11 +147,11 @@ go into the image. Details, and the gotchas, are in
 
 | Repository | What it is |
 |---|---|
-| [`rift`](https://github.com/awais-amjed/rift) | the app — Flutter client for desktop, mobile and web |
-| **`rift-self-host`** | this: a server anyone can run |
-| [`rift-central`](https://github.com/awais-amjed/rift-central) | the optional shared service: accounts, the public directory, push relay |
-| [`rift-bot-sdk-node`](https://github.com/awais-amjed/rift-bot-sdk-node) | the TypeScript SDK for building bots |
-| [`rift-bot-sdk-rust`](https://github.com/awais-amjed/rift-bot-sdk-rust) | the Rust SDK for building bots |
+| [`nightbarn`](https://github.com/awais-amjed/nightbarn) | the app — Flutter client for desktop, mobile and web |
+| **`nightbarn-self-host`** | this: a server anyone can run |
+| [`nightbarn-central`](https://github.com/awais-amjed/nightbarn-central) | the optional shared service: accounts, the public directory, push relay |
+| [`nightbarn-bot-sdk-node`](https://github.com/awais-amjed/nightbarn-bot-sdk-node) | the TypeScript SDK for building bots |
+| [`nightbarn-bot-sdk-rust`](https://github.com/awais-amjed/nightbarn-bot-sdk-rust) | the Rust SDK for building bots |
 
 ## License
 

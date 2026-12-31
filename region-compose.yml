@@ -4,7 +4,7 @@
 #
 # One file and an .env beside it; no console runs here. Its LiveKit is the main
 # server's, with the same version and the same settings, and a test in
-# rift-self-host fails when the two differ. Download it as docker-compose.yml
+# nightbarn-self-host fails when the two differ. Download it as docker-compose.yml
 # into an empty folder, with an .env beside it like this:
 #
 #   REGION_DOMAIN=sg.example.com          # this machine's domain name
